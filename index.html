@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Commodities Ops Dashboard</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+    <!-- Tabler Icons -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/tabler-icons.min.css">
+</head>
+
+<body>
+    <div class="app-container">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="logo">
+                <i class="ti ti-chart-dots"></i>
+                <span>ComOps</span>
+            </div>
+            <nav>
+                <a href="#" class="active" id="nav-dashboard"><i class="ti ti-dashboard"></i> Dashboard</a>
+                <a href="#" id="nav-mesap"><i class="ti ti-database"></i> MESAP Data</a>
+                <a href="#" id="nav-endur"><i class="ti ti-server"></i> Endur Data</a>
+                <a href="#"><i class="ti ti-settings"></i> Settings</a>
+            </nav>
+            <div class="user-profile">
+                <div class="avatar">CO</div>
+                <div class="user-info">
+                    <span class="name">Ops Analyst</span>
+                    <span class="role">Admin</span>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <header>
+                <h1 id="pageTitle">Month-End Settlement <span class="subtitle" id="pageSubtitle">MESAP to Endur</span>
+                </h1>
+                <div class="header-actions">
+                    <div class="toggle-wrapper"
+                        style="display:flex; align-items:center; gap:0.5rem; margin-right:1rem; color:var(--text-muted); font-size:0.9rem;">
+                        <input type="checkbox" id="autoSendToggle" style="accent-color: var(--primary);">
+                        <label for="autoSendToggle" style="cursor:pointer;">Auto-Send Emails</label>
+                    </div>
+                    <button id="aiPilotBtn" class="btn"
+                        style="background: linear-gradient(45deg, #7c3aed, #db2777); color: white; border:none; box-shadow: 0 0 15px rgba(124, 58, 237, 0.4);"><i
+                            class="ti ti-robot"></i> Activate AI Agent</button>
+                    <button id="refreshBtn" class="btn btn-secondary"><i class="ti ti-refresh"></i> Refresh
+                        Data</button>
+                    Data</button>
+                    <button id="exportBtn" class="btn btn-primary"><i class="ti ti-file-export"></i> Export
+                        Report</button>
+                </div>
+            </header>
+
+            <!-- AI CONSOLE (Overlay) -->
+            <section id="aiConsole" class="card hidden"
+                style="margin-bottom: 2rem; border-color: #7c3aed; background: rgba(15, 17, 21, 0.95);">
+                <div class="card-header"
+                    style="border-bottom: 1px solid #7c3aed; display:flex; justify-content:space-between; align-items:center;">
+                    <h3 style="color:#a78bfa; display:flex; align-items:center; gap:0.5rem;"><i class="ti ti-cpu"></i>
+                        AI Autopilot <span style="font-size:0.8em; opacity:0.7; font-weight:normal;"
+                            id="aiModelBadge">(Simulated)</span></h3>
+                    <div style="display:flex; gap:1rem; align-items:center;">
+                        <input type="password" id="apiKeyInput" placeholder="Paste Gemini API Key for Real AI..."
+                            style="background:rgba(0,0,0,0.3); border:1px solid #7c3aed; color:white; padding:0.3rem 0.5rem; border-radius:4px; font-size:0.8rem; width:200px;">
+                        <div style="font-family:monospace; color:var(--text-muted); font-size:0.8rem;" id="aiStatus">
+                            IDLE</div>
+                    </div>
+                </div>
+                <div class="card-body" style="padding:0;">
+                    <div id="aiLog"
+                        style="height: 150px; overflow-y:auto; padding:1rem; font-family: 'Consolas', monospace; font-size: 0.85rem; color: #e5e7eb;">
+                        <div style="color:var(--text-muted)">> Agent initialized. Waiting for activation...</div>
+                    </div>
+                    <!-- Live Confidence Visuals -->
+                    <div
+                        style="border-top:1px solid var(--border); padding:0.5rem 1rem; display:flex; gap:1rem; font-size:0.8rem;">
+                        <div style="flex:1">
+                            <span style="color:var(--text-muted)">Learning Progress</span>
+                            <div
+                                style="height:4px; background:#374151; margin-top:4px; border-radius:2px; overflow:hidden;">
+                                <div id="aiProgress"
+                                    style="width:0%; height:100%; background:#a78bfa; transition:width 0.2s;"></div>
+                            </div>
+                        </div>
+                        <div style="flex:1">
+                            <span style="color:var(--text-muted)">Model Confidence</span>
+                            <span id="aiConfidence" style="color:#34d399; float:right;">--</span>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- VIEW: DASHBOARD -->
+            <div id="view-dashboard">
+                <!-- Status & Metrics -->
+                <section class="status-grid">
+                    <div class="card status-card" id="readinessCard">
+                        <div class="card-header">
+                            <h3>Settlement Readiness</h3>
+                            <div class="status-indicator" id="readinessIndicator"></div>
+                        </div>
+                        <div class="card-body">
+                            <h2 id="readinessText">Checking...</h2>
+                            <p id="readinessSubtext">Waiting for validation...</p>
+                        </div>
+                    </div>
+
+                    <div class="card metric-card">
+                        <div class="icon-box blue"><i class="ti ti-activity"></i></div>
+                        <div class="metric-info">
+                            <span class="label">Total Curves</span>
+                            <span class="value" id="totalCurves">0</span>
+                        </div>
+                    </div>
+
+                    <div class="card metric-card">
+                        <div class="icon-box red"><i class="ti ti-alert-triangle"></i></div>
+                        <div class="metric-info">
+                            <span class="label">Active Alerts</span>
+                            <span class="value" id="activeAlerts">0</span>
+                        </div>
+                    </div>
+
+                    <div class="card metric-card">
+                        <div class="icon-box green"><i class="ti ti-check"></i></div>
+                        <div class="metric-info">
+                            <span class="label">Auto-Resolved</span>
+                            <span class="value">12</span>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Chart Section -->
+                <section class="chart-section card" style="margin-bottom: 2rem;">
+                    <div class="card-header">
+                        <h3>Price Curve Trends</h3>
+                    </div>
+                    <div style="height: 300px; position: relative;">
+                        <canvas id="priceChart"></canvas>
+                    </div>
+                </section>
+
+                <!-- Alerts Table -->
+                <section class="alerts-section">
+                    <div class="section-header">
+                        <h3>Validation Alerts</h3>
+                        <div class="filter-tabs" id="filterTabs">
+                            <button class="tab active" data-filter="All">All</button>
+                            <button class="tab" data-filter="Integrity Check">Integrity</button>
+                            <button class="tab" data-filter="Anomaly Detection">Anomaly</button>
+                            <button class="tab" data-filter="Arbitrage Check">Arbitrage</button>
+                        </div>
+                    </div>
+                    <div class="table-container card">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Severity</th>
+                                    <th>Type</th>
+                                    <th>Commodity</th>
+                                    <th>Region</th>
+                                    <th>Issue</th>
+                                    <th>Value / Timestamp</th>
+                                    <th>Action</th>
+                                </tr>
+                            </thead>
+                            <tbody id="alertsTableBody">
+                                <!-- Rows will be injected by JS -->
+                            </tbody>
+                        </table>
+                    </div>
+                </section>
+            </div>
+
+            <!-- VIEW: DATA GRID (Generic) -->
+            <div id="view-data-grid" class="hidden">
+                <div class="table-container card">
+                    <table id="dataGridTable">
+                        <thead>
+                            <!-- Dynamic Headers -->
+                        </thead>
+                        <tbody>
+                            <!-- Dynamic Generic Rows -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <div id="toast-container"></div>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="app.js"></script>
+</body>
+
+</html>
